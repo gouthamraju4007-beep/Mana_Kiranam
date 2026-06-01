@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>మనా కిరాణం - ఆన్‌లైన్ గ్రాసరీస్</title>
+    <style>
+        /* 🌟 లగ్జరీ కిరాణం స్టోర్ థీమ్ మామ (గ్రీన్ & గోల్డ్ కలర్స్) */
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+        body { background-color: #f4f6f8; display: flex; justify-content: center; padding: 15px 10px; }
+        
+        .app-container { 
+            background: white; 
+            max-width: 450px; 
+            width: 100%; 
+            border-radius: 30px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05); 
+            border: 1px solid #eef2f5; 
+            padding: 20px; 
+            position: relative; 
+            min-height: 98vh; 
+            padding-bottom: 220px; 
+        }
+        
+        .app-title { text-align: center; color: #2e7d32; font-size: 26px; font-weight: bold; margin-bottom: 4px; }
+        .app-subtitle { text-align: center; color: #7f8c8d; font-size: 13px; margin-bottom: 20px; border-bottom: 1px dashed #ddd; padding-bottom: 15px; }
+        
+        /* కస్టమర్ ఇన్పుట్స్ బాక్స్ */
+        .form-box { border: 1px dashed #c8e6c9; background: #f1f8e9; padding: 15px; border-radius: 20px; margin-bottom: 25px; }
+        .form-box input { width: 100%; padding: 12px 15px; margin-bottom: 12px; border: 1px solid #e0e0e0; border-radius: 12px; font-size: 15px; background: white; }
+        .form-box input:last-child { margin-bottom: 0; }
+        .form-box input:focus { border-color: #81c784; outline: none; }
+        
+        /* 🔍 సెర్చ్ బార్ స్టైలింగ్ */
+        .search-container { position: relative; margin-bottom: 20px; }
+        .search-input { width: 100%; padding: 12px 15px; padding-left: 40px; border: 2px solid #e0e0e0; border-radius: 15px; font-size: 15px; outline: none; transition: 0.3s; }
+        .search-input:focus { border-color: #2e7d32; box-shadow: 0 0 8px rgba(46,125,50,0.15); }
+        .search-icon { position: absolute; left: 15px; top: 14px; color: #7f8c8d; font-weight: bold; }
+
+        .section-title { font-size: 19px; font-weight: bold; color: #2c3e50; margin-bottom: 15px; display: flex; align-items: center; gap: 5px; }
+        
+        #loading { text-align: center; font-weight: bold; color: #7f8c8d; margin: 20px 0; font-size: 15px; }
+        #no-results { text-align: center; font-weight: bold; color: #e53935; margin: 20px 0; font-size: 15px; display: none; }
+        
+        /* 🔥 ఐటమ్ కార్డ్ అలైన్‌మెంట్ */
+        .menu-card { 
+            display: flex; 
+            align-items: center; 
+            justify-content: space-between; 
+            background: white; 
+            padding: 15px; 
+            margin-bottom: 15px; 
+            border-radius: 25px; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03); 
+            border: 1px solid #f5f5f5; 
+        }
+        
+        .card-left { display: flex; align-items: center; gap: 15px; }
+        .menu-card img { width: 75px; height: 75px; border-radius: 18px; object-fit: cover; }
+        
+        .card-info h4 { font-size: 17px; color: #111; margin-bottom: 5px; font-weight: bold; text-transform: capitalize; }
+        .card-info .price { font-weight: bold; color: #2e7d32; font-size: 16px; }
+        
+        /* ⚪ రౌండ్ క్యాప్సూల్ కౌంటర్ బాక్స్ */
+        .counter-box { display: flex; align-items: center; background: #f1f3f4; padding: 6px 12px; border-radius: 25px; gap: 15px; }
+        .counter-box button { background: white; border: none; width: 28px; height: 28px; border-radius: 50%; font-weight: bold; font-size: 16px; cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.1); display: flex; align-items: center; justify-content: center; }
+        .counter-box span { font-weight: bold; min-width: 15px; text-align: center; font-size: 15px; color: #222; }
+        
+        /* బాటమ్ బార్ */
+        .bottom-bar { position: absolute; bottom: 20px; left: 20px; right: 20px; background: white; }
+        .bill-row { display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 24px; margin-bottom: 15px; padding: 0 5px; }
+        .bill-row span:first-child { color: #222; }
+        .bill-row #total-price { color: #2e7d32; }
+        
+        /* పచ్చటి ఆర్డర్ బటన్ */
+        .btn-submit { background: #2e7d32; color: white; border: none; width: 100%; padding: 16px; border-radius: 15px; font-size: 19px; font-weight: bold; cursor: pointer; box-shadow: 0 5px 15px rgba(46,125,50,0.3); text-align: center; display: block; }
+        
+        .credit-text { text-align: center; font-size: 12px; color: #888; margin-top: 15px; }
+        .credit-text span { color: #2e7d32; font-weight: bold; }
+        
+        /* 🔵 ఫ్లోటింగ్ PAY బటన్ */
+        .floating-pay-btn { position: fixed; bottom: 35px; right: calc(50% - 200px); background: #3498db; color: white; width: 55px; height: 55px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 10px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 12px rgba(52,152,219,0.4); border: none; z-index: 99; }
+        @media(max-width: 450px) { .floating-pay-btn { right: 20px; } }
+        .floating-pay-btn svg { width: 20px; height: 20px; fill: white; margin-bottom: 2px; }
+
+        /* మోడల్ పాపప్ */
+        .modal { display: none; justify-content: center; align-items: center; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 1000; }
+        .modal-content { background: white; padding: 25px; border-radius: 20px; text-align: center; max-width: 90%; width: 330px; box-shadow: 0 10px 25px rgba(0,0,0,0.15); }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <div class="app-title">మనా కిరాణం 🛒</div>
+        <div class="app-subtitle">తాజా కిరాణా సామాగ్రి - నేరుగా మీ ఇంటికే</div>
+
+        <div class="form-box">
+            <input type="text" id="customerName" placeholder="షాప్ / కస్టమర్ పేరు..">
+            <input type="text" id="customerAddress" placeholder="డెలివరీ అడ్రస్ / లొకేషన్..">
+            <input type="tel" id="customerPhone" placeholder="మొబైల్ నెంబర్..">
+        </div>
+
+        <div class="search-container">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="searchBar" class="search-input" placeholder="సరుకుల పేరు టైప్ చెయ్ మామ..." onkeyup="filterItems()">
+        </div>
+
+        <div class="section-title">సరుకుల లిస్ట్ 📋</div>
+        
+        <div id="loading">సరుకుల లిస్ట్ లోడ్ అవుతుంది మామ... వెయిట్ చెయ్...</div>
+        <div id="no-results">ఆ పేరుతో ఏ సరుకులు లేవు మామ! ❌</div>
+        
+        <div id="menu-container"></div>
+
+        <div class="bottom-bar">
+            <div class="bill-row">
+                <span>మొత్తం బిల్లు:</span>
+                <span id="total-price">₹0</span>
+            </div>
+            
+            <button onclick="handleOrderPlacement()" class="btn-submit">
+                🚀 ఆర్డర్ ప్లేస్ చేయి మామ
+            </button>
+            
+            <div class="credit-text">⚡ Powered by <span>Mama Tech Labs</span></div>
+        </div>
+    </div>
+
+    <button onclick="handleOrderPlacement()" class="floating-pay-btn">
+        <svg viewBox="0 0 24 24"><path d="M3 11h8V3H3v8zm2-6h4v4H5V5zm-2 16h8v-8H3v8zm2-6h4v4H5v-4zm8-10v8h8V3h-8zm6 6h-4V5h4v4zm-6 4h2v2h-2v-2zm2 2h2v2h-2v-2zm-2 2h2v2h-2v-2zm2 2h2v2h-2v-2zm2-4h2v2h-2v-2zm2 2h2v4h-2v-4zm-4 0h2v2h-2v-2z"/></svg>
+        <span>Pay</span>
+    </button>
+
+    <div id="qrModal" class="modal">
+        <div class="modal-content">
+            <h3 style="color: #222; margin-bottom: 15px; font-size: 18px;">🛒 పేమెంట్ చేయండి మామ!</h3>
+            <img src="" alt="UPI QR Code" id="qrImage" style="width: 210px; height: 210px; border: 1px solid #eee; padding: 8px; border-radius: 12px; margin-bottom: 15px;">
+            
+            <div style="background: #e8f5e9; color: #1b5e20; padding: 12px; border-radius: 10px; font-size: 13px; text-align: left; line-height: 1.4; font-weight: bold; margin-bottom: 15px; border-left: 4px solid #2e7d32;">
+                💡 <b>సింపుల్ స్టెప్ మామ:</b><br>
+                1. పైన ఉన్న QR కోడ్‌ని ఒక <b>Screenshot</b> తీసుకోండి.<br>
+                2. మీ PhonePe / GPay / Paytm ఓపెన్ చేసి <b>'Scan from Gallery'</b> ద్వారా బిల్లు పే చేయండి!
+            </div>
+            
+            <button onclick="closeQRPopup()" style="background: #dc3545; color: white; border: none; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer; width: 100%; font-size: 15px;">Close</button>
+        </div>
+    </div>
+
+    <script>
+        // ⚠️ 1. ఇక్కడ నీ కొత్త గూగుల్ షీట్ డెప్లాయ్మెంట్ వెబ్ యాప్ URL ని పేస్ట్ చెయ్ మామ 👇
+        const SHEET_API_URL = "https://script.google.com/macros/s/AKfycbyHXa10XXBjhaGIH1VW9txvFZeYVMsiSr-hnVovQkQfqBz0sT9jrrs4suI-jywk-tYt/exec";
+        const HOTEL_UPI_ID = "rajgoutham53-1@okhdfcbank"; 
+        const OWNER_WHATSAPP = "919392021318"; 
+
+        let menuItems = [];
+        let cart = {};
+
+        document.addEventListener("DOMContentLoaded", () => {
+            fetchMenu();
+        });
+
+        async function fetchMenu() {
+            const loadingEl = document.getElementById("loading");
+            try {
+                const response = await fetch(SHEET_API_URL);
+                const data = await response.json();
+                
+                if (Array.isArray(data)) {
+                    menuItems = data;
+                } else if (data && Array.isArray(data.menu)) {
+                    menuItems = data.menu;
+                } else if (data && typeof data === 'object') {
+                    const firstArrayKey = Object.keys(data).find(key => Array.isArray(data[key]));
+                    menuItems = firstArrayKey ? data[firstArrayKey] : [];
+                }
+
+                if (loadingEl) loadingEl.style.display = "none";
+                renderMenu(menuItems);
+            } catch (error) {
+                console.error("Error fetching data, using active backup:", error);
+                if (loadingEl) loadingEl.style.display = "none";
+                
+                // 💡 షీట్ లింక్ కనెక్ట్ అవ్వకపోతే డీఫాల్ట్ బ్యాకప్ లిస్ట్
+                menuItems = [
+                    { name: "sugar", price: 40, image: "https://images.unsplash.com/photo-1581781890123-281b3a3ca7e7?w=150" },
+                    { name: "oil packet", price: 175, image: "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=150" },
+                    { name: "onions", price: 35, image: "https://images.unsplash.com/photo-1508747703725-719777637510?w=150" }
+                ];
+                renderMenu(menuItems);
+            }
+        }
+
+        function renderMenu(itemsToRender) {
+            const menuContainer = document.getElementById("menu-container");
+            const noResultsEl = document.getElementById("no-results");
+            if (!menuContainer) return;
+            menuContainer.innerHTML = "";
+            
+            if(itemsToRender.length === 0) {
+                noResultsEl.style.display = "block";
+                return;
+            } else {
+                noResultsEl.style.display = "none";
+            }
+            
+            itemsToRender.forEach((item) => {
+                const originalIndex = menuItems.findIndex(i => i.name === item.name);
+                const currentQty = cart[item.name] || 0;
+
+                const card = document.createElement("div");
+                card.className = "menu-card";
+                
+                card.innerHTML = `
+                    <div class="card-left">
+                        <img src="${item.image || 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=150'}" alt="${item.name}">
+                        <div class="card-info">
+                            <h4>${item.name}</h4>
+                            <p class="price">₹${item.price}</p>
+                        </div>
+                    </div>
+                    <div class="counter-box">
+                        <button onclick="updateQuantity(${originalIndex}, -1)">-</button>
+                        <span id="qty-${originalIndex}">${currentQty}</span>
+                        <button onclick="updateQuantity(${originalIndex}, 1)">+</button>
+                    </div>
+                `;
+                menuContainer.appendChild(card);
+            });
+        }
+
+        function filterItems() {
+            const query = document.getElementById("searchBar").value.toLowerCase().trim();
+            const filtered = menuItems.filter(item => item.name.toLowerCase().includes(query));
+            renderMenu(filtered);
+        }
+
+        function updateQuantity(index, change) {
+            const item = menuItems[index];
+            if (!item) return;
+
+            if (!cart[item.name]) cart[item.name] = 0;
+            cart[item.name] += change;
+            
+            if (cart[item.name] <= 0) {
+                delete cart[item.name];
+                const qtyEl = document.getElementById(`qty-${index}`);
+                if(qtyEl) qtyEl.innerText = "0";
+            } else {
+                const qtyEl = document.getElementById(`qty-${index}`);
+                if(qtyEl) qtyEl.innerText = cart[item.name];
+            }
+            
+            updateTotalPrice();
+        }
+
+        function updateTotalPrice() {
+            const totalPriceEl = document.getElementById("total-price");
+            let total = 0;
+            
+            for (const name in cart) {
+                const item = menuItems.find(i => i.name === name);
+                if (item) {
+                    total += (item.price * cart[name]);
+                }
+            }
+            if (totalPriceEl) totalPriceEl.innerText = `₹${total}`;
+        }
+
+        function handleOrderPlacement() {
+            const name = document.getElementById("customerName")?.value.trim();
+            const address = document.getElementById("customerAddress")?.value.trim();
+            const phone = document.getElementById("customerPhone")?.value.trim();
+            
+            if (!name || !address || !phone) {
+                alert("ముందు షాప్ పేరు, అడ్రస్ మరియు మొబైల్ నెంబర్ ఎంటర్ చేయి మామ! 🙏");
+                return;
+            }
+            
+            let total = document.getElementById("total-price")?.innerText.replace('₹', '').trim() || 0;
+            if (parseInt(total) === 0) {
+                alert("ముందు ఏవైనా సరుకులు సెలెక్ట్ చేయి మామ! 🛒");
+                return;
+            }
+            
+            let orderDetails = "";
+            for (const name in cart) {
+                orderDetails += `• ${name} (${cart[name]} Qty)\n`;
+            }
+
+            const qrImage = document.getElementById("qrImage");
+            const upiUrl = `upi://pay?pa=${HOTEL_UPI_ID}&pn=Goutham Raj&am=${total}&cu=INR`;
+            
+            if (qrImage) {
+                qrImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=210x210&data=${encodeURIComponent(upiUrl)}`;
+            }
+            
+            // 📊 ఆర్డర్ స్టేటస్ 'Pending Payment (QR)' గా వెళ్తుంది మామ
+            sendToGoogleSheet(name, address, phone, orderDetails, total);
+            
+            const modal = document.getElementById("qrModal");
+            if (modal) modal.style.display = "flex";
+            
+            setTimeout(() => {
+                sendOrderToWhatsApp(name, address, phone, orderDetails, total);
+            }, 1800);
+        }
+
+        function closeQRPopup() {
+            const modal = document.getElementById("qrModal");
+            if (modal) modal.style.display = "none";
+        }
+
+        function sendToGoogleSheet(name, address, phone, items, total) {
+            const orderData = { name, address, phone, items, total, status: "Pending Payment (QR)" };
+            fetch(SHEET_API_URL, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(orderData)
+            });
+        }
+
+        function sendOrderToWhatsApp(name, address, phone, items, total) {
+            const message = `*కొత్త కిరాణం ఆర్డర్ వచ్చింది మామ!* 🛒📦\n\n` +
+                            `*షాప్ / కస్టమర్ వివరాలు:*\n` +
+                            `🏬 షాప్ పేరు: ${name}\n` +
+                            `📍 లొకేషన్: ${address}\n` +
+                            `📱 ఫోన్ నెంబర్: ${phone}\n\n` +
+                            `*ఆర్డర్ చేసిన సరుకులు:*\n${items}\n` +
+                            `*మొత్తం బిల్లు: ₹${total}* 💰\n\n` +
+                            `_(గమనిక: క్యూఆర్ కోడ్ స్క్రీన్స్ షాట్ ద్వారా పేమెంట్ చేస్తున్నారు)_`;
+                            
+            const whatsappUrl = `https://api.whatsapp.com/send?phone=${OWNER_WHATSAPP}&text=${encodeURIComponent(message)}`;
+            window.open(whatsappUrl, "_blank");
+        }
+    </script>
+</body>
+</html>
